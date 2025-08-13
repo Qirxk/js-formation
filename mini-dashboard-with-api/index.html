@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini-Dashboard JSONPlaceholder</title>
+</head>
+<body>
+  <h1>Mini-Dashboard Posts</h1>
+
+  <div>
+    <input type="text" id="search" placeholder="Rechercher par titre..." />
+    <input type="number" id="filter-id" placeholder="Filtrer ID >= X" />
+    <button id="new-post">Nouveau post</button>
+  </div>
+
+  <table border="1" width="100%">
+    <thead>
+      <tr>
+        <th id="sort-title">Titre ⬍</th>
+        <th id="sort-user">Auteur ⬍</th>
+        <th>Extrait</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="posts-table"></tbody>
+  </table>
+
+  <div>
+    <button id="prev-page">Précédent</button>
+    <span id="page-info"></span>
+    <button id="next-page">Suivant</button>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" style="display:none; position:fixed; top:10%; left:20%; background:#fff; border:1px solid #000; padding:20px;">
+    <h2 id="modal-title"></h2>
+    <p id="modal-body"></p>
+    <p><b>Auteur :</b> <span id="modal-author"></span></p>
+    <h3>Commentaires</h3>
+    <ul id="modal-comments"></ul>
+    <button id="close-modal">Fermer</button>
+  </div>
+
+
+  <!-- Modal cachée au départ -->
+  <div id="editModal" style="display:none;">
+    <div class="modal-content">
+      <h3>Modifier le post</h3>
+      <form id="editForm">
+        <input type="text" id="postTitle"></input>
+        <textarea id="postBody"></textarea>
+        <input type="hidden" id="postId">
+        <button type="submit" id="saveEdit">Enregistrer</button>
+        <button type="button" id="cancelEdit">Annuler</button>
+      </form>
+    </div>
+  </div>
+
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

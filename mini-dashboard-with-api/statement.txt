@@ -1,0 +1,116 @@
+Projet : Mini-Dashboard CRUD + Cache pour l’API JSONPlaceholder
+Contexte
+Vous devez construire une mini-application front-end qui consomme l’API publique JSONPlaceholder pour afficher et manipuler des ressources (posts, users, comments). L’application devra être enrichie côté client : affichage, filtrage, tri, pagination, création locale (optimistic), mise en cache dans localStorage et gestion des erreurs réseau/offline. JSONPlaceholder est une API REST factice gratuite idéale pour les démos et tests. jsonplaceholder.typicode.com
+Remarque importante pour l’apprenant : JSONPlaceholder accepte les requêtes GET, POST, PUT, PATCH, DELETE mais les modifications sont simulées (elles renvoient une réponse correcte mais ne persistent pas réellement côté serveur). Il faut en tenir compte pour la logique d’interface (optimistic UI / cache). jsonplaceholder.typicode.com
+Objectifs pédagogiques
+Manipuler l’API Fetch (fetch, async/await) et gérer les erreurs réseau.
+Structurer du code en classes ES6 et modules (si utile).
+Manipuler le DOM : listes, tableaux, modales, événements (click, input, submit).
+Implémenter pagination, tri, filtre, recherche avec debounce.
+Utiliser localStorage pour cache + fallback offline.
+Implémenter des mises à jour optimistes (afficher une création/édition immédiatement et réconcilier avec la réponse).
+Gérer l’accessibilité minimale (aria, focus management).
+Endpoints utiles (JSONPlaceholder)
+GET /posts — liste des posts.
+GET /posts/{id} — post unique.
+GET /posts/{id}/comments — commentaires d’un post (route imbriquée).
+GET /users et GET /users/{id} — informations utilisateur.
+GET /comments?postId={id} — filtrage via query params.
+POST /posts, PUT /posts/{id}, PATCH /posts/{id}, DELETE /posts/{id} — simulés.
+ (Exemples et guide d’utilisation : fetch('https://jsonplaceholder.typicode.com/posts') …). jsonplaceholder.typicode.comzudoku.dev
+Spécifications fonctionnelles (obligatoires)
+Chargement initial
+Au chargement, récupérer la page 1 des posts (/posts) et les afficher dans un tableau.
+Chaque ligne : Titre, Auteur (user.name), Extrait du body (100 chars), Actions.
+Pagination
+Afficher 10 posts par page, boutons Next / Prev, et numéro de page.
+Pagination côté client (récupérer tous les posts ou page server side en cachant côté client — à toi de justifier la solution).
+Détails & commentaires
+Cliquer sur un post ouvre une modal affichant le titre complet, body, auteur complet et la liste des commentaires (fetch /posts/{id}/comments).
+Recherche & filtre
+Barre de recherche qui filtre par titre (debounce 300ms).
+Filtre numérique : montrer uniquement les posts dont id >= X (exercice pour manipuler query params).
+Tri
+Tri par titre (A→Z / Z→A) et par userId.
+CRUD (simulé)
+Créer un nouveau post via formulaire (title, body, userId). Envoyer POST /posts.
+Implémentation attendue : optimistic UI — insérer immédiatement le post dans l’interface (et dans le cache) avant réponse, puis reconciler.
+Éditer un post : ouvrir modal d’édition, envoyer PUT ou PATCH, mettre à jour l’UI (simulé).
+Supprimer un post : bouton supprimer → confirmation → DELETE + suppression UI.
+Rappel : les modifications serveur sont fakes — il faut donc conserver l’état réel côté client (localStorage) pour que l’UI reste cohérente entre reloads. jsonplaceholder.typicode.com
+Cache & fallback
+Toute réponse GET doit être mise en cache dans localStorage (par ressource type).
+Si fetch échoue (offline), charger depuis cache et afficher un message “mode hors-ligne — données locales”.
+Les actions POST/PUT/DELETE doivent, en cas d’échec réseau, soit retenter (exponentiel backoff) soit enregistrer l’opération dans une file d’attente locale (bonus : synchronisation quand réseau revenu).
+UX
+Indicateurs de chargement (spinner ou skeleton) pour fetchs longs.
+Messages d’erreur lisibles.
+Formulaire doit valider les champs (title min 3 chars, body min 10 chars, userId numérique).
+Contraintes techniques
+Pas de framework : HTML + CSS + Vanilla JS ES6 seulement.
+Utiliser classes ES6 : ApiService, Post, PostManager, UI.
+Utiliser fetch (ou XMLHttpRequest si désiré, mais fetch recommandé).
+Utiliser localStorage pour cache/persistance.
+Code propre, commentaires, méthodes courtes.
+Fichiers statiques : index.html, styles.css, app.js (ou modules).
+Bonus (facultatif, marque plus haut)
+Ajouter un toggle “Offline Mode” / synchronisation différée (file d’actions à rejouer).
+Export / import JSON du cache.
+Critères de validation (livrable)
+:white_check_mark: Récupération et affichage des posts.
+:white_check_mark: Modal détails + commentaires fonctionnel.
+:white_check_mark: Création / édition / suppression fonctionnent en UI (et manipulent localStorage).
+:white_check_mark: Filtre / recherche / tri / pagination fonctionnent.
+:white_check_mark: Cache localStorage utilisé et fallback offline présent.
+:white_check_mark: Code structuré en classes ES6 et commenté.
+:white_check_mark: UI lisible / responsive simple.
+Indices - plan de solution (squelette technique)
+ApiService (classe)
+Méthodes get(resource), getById(resource, id), post(resource, body), put(...), patch(...), delete(...).
+Wrapper fetch avec try/catch, timeouts (option), et conversion JSON. (Exemple de fetch dans la doc JSONPlaceholder). jsonplaceholder.typicode.com
+CacheService
+save(key, data), load(key), clear(key), has(key), stale(key).
+PostManager
+Gère tableau local [Post], méthodes fetchPosts(), createPost(), editPost(), deletePost(), filter(), sort(), paginate(); met à jour cache via CacheService.
+UI
+Méthodes renderTable(posts, page), renderPagination(), showModal(post), bindEvents() (délégués), showLoading(), showError().
+Optimistic flow pour createPost
+Générer tempId (ex: negative), insérer dans UI & cache, envoyer POST, si succès remplacer tempId par id du serveur, sinon marquer comme “non synchronisé” et proposer retry.
+Debounce
+Utiliser une fonction debounce(fn, ms) pour la recherche.
+Exemple minimal d’utilisation de l’API (à montrer à l’interne)
+// fetch tous les posts (extrait, d'après la doc)
+async function fetchPosts() {
+  const res = await fetch('
+https://jsonplaceholder.typicode.com/posts');
+  if (!res.ok) throw new Error('Network error');
+  return res.json();
+}
+(JSONPlaceholder documente ces usages, voir guide). jsonplaceholder.typicode.com
+Structure de fichiers suggérée
+project-jsonplaceholder/
+├─ index.html
+├─ styles.css
+├─ js/
+│  ├─ app.js
+│  ├─ apiService.js
+│  ├─ cacheService.js
+│  ├─ postManager.js
+│  └─ ui.js
+└─ README.md
+Barème (exemple d’évaluation)
+Fonctionnalités principales (CRUD + affichage) : 40 pts
+Cache & offline fallback : 20 pts
+Recherche / tri / pagination : 15 pts
+Qualité du code (classes, commentaires) : 15 pts
+UI / UX / accessibilité : 10 pts
+Total : 100 pts
+Scénarios de test (acceptance)
+Ouvrir l’app, voir la liste des 10 premiers posts.
+Cliquer sur un post → modal s’ouvre avec commentaires (chargés depuis /posts/{id}/comments).
+Rechercher un mot → la liste est filtrée (avec debounce).
+Créer un post → le nouveau post apparaît immédiatement; après reload il reste (grâce à localStorage).
+Déconnecter le réseau (simulate) → app charge depuis cache et affiche message “offline”.
+Supprimer un post → confirmation + suppression UI + cache mis à jour.
+Remarques à donner à l’interne
+Explique que JSONPlaceholder simule les mutateurs : les réponses POST/PUT/PATCH/DELETE sont valides mais le serveur n’enregistre pas réellement la modification. L’application doit donc garder son propre état (via localStorage) pour conserver la cohérence après reload. jsonplaceholder.typicode.com
